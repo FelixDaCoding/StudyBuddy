@@ -987,7 +987,7 @@ const ACTIONS = {
   download: d => run(async () => {
     const {blob, fileName} = await S.api.download(+d.id);
     const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000); toast(`Downloaded ${fileName}`); render();
+    setTimeout(() => URL.revokeObjectURL(url), 2000); toast(S.api.mode === "demo" ? `Download recorded: ${fileName}` : `Downloaded ${fileName}`); render();
   }),
   approve: d => run(async () => { await S.api.approve(+d.id); toast(`Approved — ${APPROVAL_POINTS} points awarded to the uploader`); render(); }),
   rejectOpen: d => openReject(+d.id),
