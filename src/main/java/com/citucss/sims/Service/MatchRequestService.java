@@ -47,17 +47,40 @@ public class MatchRequestService {
         return r;
     }
 
+    public record Suggestion(User user, int score) {}
+
+    /** The system matches students: everyone else ranked by match score, best first. */
+    public List<Suggestion> suggestions(Long me) {
+        User mine = user(me);
+        List<Suggestion> out = new ArrayList<>();
+        for (User u : users.findAll()) {
+            if (u.id.equals(me) || "admin".equalsIgnoreCase(u.accountRole)) continue;
+            out.add(new Suggestion(u, score(mine, u)));
+        }
+        out.sort((x, y) -> Integer.compare(y.score(), x.score()));
+        return out;
+    }
+
     public List<MatchRequest> myRequests(Long me) {
         return requests.findByRequesterIdOrTargetIdOrderByCreatedAtDesc(me, me);
     }
 
-    static int score(User a, User b) {
-        int style = a.preferredStudyStyle != null && a.preferredStudyStyle.equalsIgnoreCase(b.preferredStudyStyle) ? 50 : 0;
-        Set<String> sa = slots(a.availabilitySchedule), sb = slots(b.availabilitySchedule);
-        if (sa.isEmpty() || sb.isEmpty()) return style;
-        Set<String> common = new HashSet<>(sa);
-        common.retainAll(sb);
-        return style + 50 * common.size() / Math.min(sa.size(), sb.size());
+    /**
+     * Match score out of 100: same study style (30) + overlapping availability (35)
+     * + shared subjects (35). Overlap is measured against the smaller of the two sets.
+     */
+    public static int score(User a, User b) {
+        int style = a.preferredStudyStyle != null && a.preferredStudyStyle.equalsIgnoreCase(b.preferredStudyStyle) ? 30 : 0;
+        return style
+             + overlap(slots(a.availabilitySchedule), slots(b.availabilitySchedule), 35)
+             + overlap(slots(a.subjects), slots(b.subjects), 35);
+    }
+
+    private static int overlap(Set<String> a, Set<String> b, int weight) {
+        if (a.isEmpty() || b.isEmpty()) return 0;
+        Set<String> common = new HashSet<>(a);
+        common.retainAll(b);
+        return weight * common.size() / Math.min(a.size(), b.size());
     }
 
     private static Set<String> slots(String s) {

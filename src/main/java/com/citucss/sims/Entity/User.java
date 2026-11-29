@@ -16,6 +16,8 @@ public class User {
     public String email;
     public String preferredStudyStyle;
     public String availabilitySchedule;
+    /** Comma-separated course codes the student selected for matching, e.g. "IT317,CSIT321". */
+    public String subjects;
     public String accountRole;
     public Instant createdAt = Instant.now();
 }
