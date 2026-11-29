@@ -36,5 +36,10 @@ public class TutorRatingService {
         return ratings.save(r);
     }
 
+    /** The session's rating, or null if it hasn't been rated yet. */
+    public TutorRating get(Long sessionId) {
+        return ratings.findBySessionId(sessionId).orElse(null);
+    }
+
     private static ResponseStatusException err(HttpStatus s, String msg) { return new ResponseStatusException(s, msg); }
 }

@@ -14,6 +14,11 @@ public class TutorRatingController {
 
     public TutorRatingController(TutorRatingService svc) { this.svc = svc; }
 
+    @GetMapping
+    public TutorRating get(@PathVariable Long sessionId) {
+        return svc.get(sessionId);
+    }
+
     @PostMapping
     public TutorRating submit(@RequestHeader("X-User-Id") Long me, @PathVariable Long sessionId, @RequestBody RatingBody b) {
         return svc.submit(me, sessionId, b.rating(), b.reviewComment());

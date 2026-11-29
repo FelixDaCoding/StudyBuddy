@@ -20,6 +20,11 @@ public class MatchRequestController {
         return svc.send(me, b.targetUserId());
     }
 
+    @GetMapping("/suggestions")
+    public List<MatchRequestService.Suggestion> suggestions(@RequestHeader("X-User-Id") Long me) {
+        return svc.suggestions(me);
+    }
+
     @GetMapping
     public List<MatchRequest> mine(@RequestHeader("X-User-Id") Long me) {
         return svc.myRequests(me);

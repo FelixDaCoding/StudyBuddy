@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Group Study</title>
+<style>
+:root{
+  --bg:#0a1120; --panel:#0f1a2e; --panel2:#132039; --line:#1f2c47; --line2:#2a3a5c;
+  --text:#e7ecf6; --muted:#8d99b3; --dim:#5f6c88;
+  --blue:#2f6fed; --blue2:#3d7cff; --violet:#6d3df5; --teal:#22b8cf; --green:#22c55e; --amber:#f5a524; --red:#ef4444;
+  --radius:12px;
+  --font:"DM Sans","Manrope","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue2);text-decoration:none}
+h1,h2,h3,h4{margin:0;line-height:1.2}
+.muted{color:var(--muted)} .dim{color:var(--dim)} .small{font-size:12px} .tiny{font-size:11px}
+.row{display:flex;align-items:center;gap:10px} .wrap{flex-wrap:wrap} .grow{flex:1} .between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:6px}
+.hidden{display:none!important}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;transition:background .15s,border-color .15s,opacity .15s}
+.btn:hover{border-color:#3b4f78;background:#182946}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue2)}
+.btn.light{background:#f2f5fb;border-color:#f2f5fb;color:#0a1120}
+.btn.green{background:#15803d;border-color:#15803d;color:#fff}
+.btn.danger{background:transparent;border-color:#5b2330;color:#fca5a5}
+.btn.danger:hover{background:#2a1219}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:var(--panel2)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.icon{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* forms */
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.in{background:#0b1426;border:1px solid var(--line2);border-radius:9px;padding:9px 12px;outline:none;width:100%}
+.in:focus{border-color:var(--blue)}
+textarea.in{resize:vertical;min-height:70px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line2);background:#0b1426;color:var(--muted);padding:5px 10px;border-radius:999px;font-size:12px;cursor:pointer;user-select:none}
+.chip.on{background:rgba(47,111,237,.18);border-color:var(--blue);color:#cfe0ff}
+.slotgrid{display:grid;grid-template-columns:44px repeat(6,1fr);gap:5px;align-items:center}
+.slotgrid .h{font-size:11px;color:var(--dim);text-align:center}
+.slot{height:30px;border-radius:7px;border:1px solid var(--line2);background:#0b1426;cursor:pointer;font-size:11px;color:var(--dim)}
+.slot.on{background:rgba(34,184,207,.2);border-color:var(--teal);color:#bff3fb}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;border:1px solid transparent;white-space:nowrap}
+.b-pending{background:rgba(245,165,36,.12);color:#fbbf4b;border-color:rgba(245,165,36,.3)}
+.b-ok{background:rgba(34,197,94,.12);color:#4ade80;border-color:rgba(34,197,94,.3)}
+.b-bad{background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.3)}
+.b-info{background:rgba(47,111,237,.14);color:#8fb3ff;border-color:rgba(47,111,237,.35)}
+.b-violet{background:rgba(109,61,245,.16);color:#b9a2ff;border-color:rgba(109,61,245,.35)}
+.b-neutral{background:var(--panel2);color:var(--muted);border-color:var(--line2)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* landing */
+.landing{min-height:100%;display:grid;grid-template-columns:1.25fr 1fr;background:radial-gradient(1200px 600px at 10% 0%,#5b21b6 0%,#3b0f86 45%,#250a5c 100%)}
+.hero{padding:56px 64px;display:flex;flex-direction:column;justify-content:center;gap:22px;color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#4f8dff,#22b8cf);display:grid;place-items:center;color:#fff;flex:none}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(40px,5.4vw,72px);letter-spacing:-.02em;line-height:.98;font-weight:700}
+.hero p{max-width:520px;color:#ddd3ff;font-size:15px}
+.pill{align-self:flex-start;background:#fff;color:#3b0f86;font-weight:700;font-size:12px;padding:5px 12px;border-radius:999px}
+.pillars{display:flex;gap:40px;margin-top:10px}
+.pillars b{font-family:Georgia,serif;font-size:24px;display:block}
+.pillars span{font-size:12px;color:#cbbcff}
+.authwrap{display:grid;place-items:center;padding:32px}
+.auth{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.tabs{display:flex;gap:4px;background:#0b1426;border:1px solid var(--line);padding:4px;border-radius:10px}
+.tab{flex:1;text-align:center;padding:7px 10px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13px;border:0;background:none}
+.tab.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.acct{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#0b1426;width:100%;text-align:left}
+.acct:hover{border-color:var(--blue)}
+
+/* shell */
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100%}
+.side{background:#0b1324;border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .brand{padding:16px 16px 14px;border-bottom:1px solid var(--line)}
+.side .brand small{display:block;font-weight:500;color:var(--dim);font-size:11px}
+.nav{padding:10px;display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1}
+.nav .sec{font-size:10px;letter-spacing:.12em;color:var(--dim);font-weight:700;padding:12px 8px 6px}
+.nav a{white-space:nowrap;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#b8c2d8;font-weight:600;font-size:13px;position:relative}
+.nav a:hover{background:var(--panel2);color:var(--text)}
+.nav a.on{background:#18284a;color:#fff;box-shadow:inset -3px 0 0 var(--blue2)}
+.nav a .count{margin-left:auto;background:var(--blue);color:#fff;font-size:10px;padding:1px 7px;border-radius:999px}
+.side .foot{border-top:1px solid var(--line);padding:12px 16px;font-size:11px;color:var(--dim);text-align:center}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{min-height:60px;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(10,17,32,.9);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+.content{padding:22px;display:flex;flex-direction:column;gap:16px;max-width:1280px;width:100%}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex:none;border:2px solid rgba(255,255,255,.12)}
+.av.lg{width:72px;height:72px;font-size:22px}
+
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{font-size:15px;font-weight:700}
+.card .sub{color:var(--muted);font-size:12px;margin-top:3px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:linear-gradient(90deg,#0f2b5c,#12305f);border:1px solid #1f4380;font-size:13px}
+.banner.soft{background:var(--panel2);border-color:var(--line2)}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.pagehead h2{font-size:22px;font-weight:800}
+.stat{padding:16px;border-radius:var(--radius);border:1px solid var(--line);background:var(--panel)}
+.stat .n{font-size:26px;font-weight:800;margin-top:4px}
+.stat .l{font-size:12px;color:var(--muted);font-weight:600}
+.stat.c1{background:linear-gradient(135deg,#1c2b4a,#162238)} .stat.c2{background:linear-gradient(135deg,#3a2a7a,#2a1e5c);border-color:#4a37a0}
+.stat.c3{background:linear-gradient(135deg,#0f5e4a,#0b4638);border-color:#13755c} .stat.c4{background:linear-gradient(135deg,#0f3f73,#0b2f57);border-color:#1a5294}
+.list{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.empty{border:1px dashed var(--line2);border-radius:10px;padding:26px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);margin-bottom:4px}
+.bar{height:6px;background:#0b1426;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:99px}
+.ring{--p:0;width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--c,var(--teal)) calc(var(--p)*1%),#1a2742 0);display:grid;place-items:center;flex:none}
+.ring span{width:44px;height:44px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:800;font-size:13px}
+.match{display:flex;gap:14px;align-items:flex-start}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+.seg{display:inline-flex;background:#0b1426;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;color:var(--muted);font-weight:600;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lane{background:#0c1528;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:8px}
+.lane .lh{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:8px;font-weight:700;font-size:12px}
+.task{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:10px 12px}
+.stars{display:flex;gap:4px}
+.star{font-size:26px;cursor:pointer;color:#33415f;background:none;border:0;padding:0;line-height:1}
+.star.on{color:#fbbf24}
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px}
+.lb-row.me{background:rgba(47,111,237,.12);box-shadow:inset 0 0 0 1px rgba(47,111,237,.35)}
+.rank{width:24px;text-align:center;font-weight:800;color:var(--dim)}
+.rank.r1{color:#fbbf24} .rank.r2{color:#cbd5e1} .rank.r3{color:#d97706}
+
+/* modal + toast */
+.scrim{position:fixed;inset:0;background:rgba(3,7,16,.65);display:grid;place-items:center;z-index:50;padding:20px}
+.modal{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:#13213b;border:1px solid var(--line2);border-left:3px solid var(--green);padding:11px 14px;border-radius:10px;max-width:360px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:13px;animation:in .2s ease}
+.toast.error{border-left-color:var(--red)}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+
+@media (max-width:960px){
+  .landing{grid-template-columns:1fr} .hero{padding:36px 26px}
+  .shell{grid-template-columns:minmax(0,1fr)} .side{position:static;height:auto;min-width:0}
+  .side .nav{flex-direction:row;overflow-x:auto;padding:8px} .nav .sec{display:none} .side .foot{display:none}
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))} .g2{grid-template-columns:1fr} .kanban{grid-template-columns:1fr}
+}
+@media (max-width:560px){ #mode-chip .badge{display:none} .g3,.g4{grid-template-columns:1fr} .content{padding:14px} .top{padding:0 14px} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Smart Group Study — frontend
+   Served by Spring Boot (src/main/resources/static) it talks to /api.
+   Opened anywhere else, it runs a built-in demo with the same rules.
+   ============================================================ */
+
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const peso = n => "₱" + Number(n || 0).toLocaleString("en-PH", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const csv = s => (s || "").split(",").map(x => x.trim()).filter(Boolean);
+const initials = n => (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+const AV_COLORS = ["#2f6fed","#6d3df5","#0e9f8e","#d9468f","#e07a10","#3b82f6","#7c3aed","#0891b2"];
+const av = (u, cls = "") => `<div class="av ${cls}" style="background:${AV_COLORS[(u?.id || 0) % AV_COLORS.length]}">${esc(initials(u?.fullName))}</div>`;
+function fmtDate(d) { if (!d) return "—"; const x = new Date(d); return x.toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"}); }
+function fmtDT(d) { if (!d) return "—"; const x = new Date(d); return x.toLocaleString(undefined, {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}); }
+function ago(d) {
+  const s = Math.max(0, (Date.now() - new Date(d)) / 1000);
+  if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + "m ago";
+  if (s < 86400) return Math.floor(s / 3600) + "h ago"; return Math.floor(s / 86400) + "d ago";
+}
+function dur(ms) { const m = Math.max(0, Math.floor(ms / 60000)); const h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; }
+function toast(msg, type = "ok") {
+  const t = document.createElement("div"); t.className = "toast " + type; t.textContent = msg;
+  $("#toasts").appendChild(t); setTimeout(() => t.remove(), 4200);
+}
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+                del(k) { try { localStorage.removeItem(k); } catch {} } };
+const I = name => `<svg class="icon" viewBox="0 0 24 24">${ICONS[name] || ""}</svg>`;
+const ICONS = {
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  inbox:'<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  note:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  book:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  down:'<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>', up:'<path d="M12 20V8M6 14l6-6 6 6M4 4h16"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', play:'<path d="m7 4 13 8-13 8z"/>', stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>',
+  logout:'<path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/>', star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+};
+
+/* ---------- shared domain rules (mirror the Java services) ---------- */
+const STYLES = ["Group discussion", "Quiet co-study", "One-on-one", "Practice problems"];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const HOURLY_RATE = 100, APPROVAL_POINTS = 50, DOWNLOAD_POINTS = 5;
+function overlap(a, b, w) {
+  const A = new Set(a.map(x => x.toLowerCase())), B = new Set(b.map(x => x.toLowerCase()));
+  if (!A.size || !B.size) return 0;
+  let c = 0; A.forEach(x => B.has(x) && c++);
+  return Math.floor(w * c / Math.min(A.size, B.size));
+}
+/** Same formula as MatchRequestService.score(): style 30 + availability 35 + subjects 35. */
+function matchScore(a, b) {
+  const style = a.preferredStudyStyle && b.preferredStudyStyle && a.preferredStudyStyle.toLowerCase() === b.preferredStudyStyle.toLowerCase() ? 30 : 0;
+  return style + overlap(csv(a.availabilitySchedule), csv(b.availabilitySchedule), 35) + overlap(csv(a.subjects), csv(b.subjects), 35);
+}
+const isAdmin = u => (u?.accountRole || "").toLowerCase() === "admin";
+
+/* ============================================================
+   API store — talks to the Spring Boot backend
+   ============================================================ */
+class ApiStore {
+  constructor() { this.mode = "api"; this.me = null; }
+  async req(method, path, body) {
+    const headers = {};
+    if (this.me) headers["X-User-Id"] = this.me.id;
+    let payload;
+    if (body instanceof FormData) payload = body;
+    else if (body !== undefined) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(body); }
+    const r = await fetch(path, {method, headers, body: payload});
+    const text = await r.text();
+    if (!r.ok) { let m; try { m = JSON.parse(text).message; } catch {} throw new Error(m || `Request failed (${r.status})`); }
+    return text ? JSON.parse(text) : null;
+  }
+  users() { return this.req("GET", "/api/users"); }
+  register(b) { return this.req("POST", "/api/users", b); }
+  login(email) { return this.req("POST", "/api/users/login", {email}); }
+  updateUser(b) { return this.req("PUT", `/api/users/${this.me.id}`, b); }
+  courses() { return this.req("GET", "/api/courses"); }
+  addCourse(code, name) { return this.req("POST", "/api/courses", {code, name}); }
+  deleteCourse(id) { return this.req("DELETE", `/api/courses/${id}`); }
+  suggestions() { return this.req("GET", "/api/match-requests/suggestions"); }
+  requests() { return this.req("GET", "/api/match-requests"); }
+  sendRequest(targetUserId) { return this.req("POST", "/api/match-requests", {targetUserId}); }
+  respond(id, accept) { return this.req("POST", `/api/match-requests/${id}/${accept ? "accept" : "decline"}`); }
+  sessions() { return this.req("GET", "/api/study-sessions"); }
+  startSession(matchRequestId) { return this.req("POST", "/api/study-sessions", {matchRequestId}); }
+  endSession(id) { return this.req("POST", `/api/study-sessions/${id}/end`); }
+  getRating(sid) { return this.req("GET", `/api/study-sessions/${sid}/rating`); }
+  rate(sid, rating, reviewComment) { return this.req("POST", `/api/study-sessions/${sid}/rating`, {rating, reviewComment}); }
+  payouts() { return this.req("GET", "/api/payouts"); }
+  markPaid(id) { return this.req("POST", `/api/payouts/${id}/paid`); }
+  notesApproved() { return this.req("GET", "/api/notes"); }
+  notesMine() { return this.req("GET", "/api/notes/mine"); }
+  notesPending() { return this.req("GET", "/api/notes/pending"); }
+  uploadNote({title, courseCode, file}) {
+    const fd = new FormData(); fd.append("title", title); fd.append("courseCode", courseCode); if (file) fd.append("file", file);
+    return this.req("POST", "/api/notes", fd);
+  }
+  approve(id) { return this.req("POST", `/api/notes/${id}/approve`); }
+  reject(id, reason) { return this.req("POST", `/api/notes/${id}/reject`, {reason}); }
+  async download(id) {
+    const r = await fetch(`/api/notes/${id}/download`, {headers: {"X-User-Id": this.me.id}});
+    if (!r.ok) { let m; try { m = (await r.json()).message; } catch {} throw new Error(m || "Download failed"); }
+    const cd = r.headers.get("Content-Disposition") || "";
+    const m = cd.match(/filename\*=UTF-8''([^;]+)/i) || cd.match(/filename="?([^";]+)"?/i);
+    return {blob: await r.blob(), fileName: m ? decodeURIComponent(m[1]) : "note"};
+  }
+  rewardsMine() { return this.req("GET", "/api/rewards/mine"); }
+  leaderboard() { return this.req("GET", "/api/rewards/leaderboard"); }
+}
+
+/* ============================================================
+   Demo store — same rules as the backend, data kept in this browser
+   ============================================================ */
+class DemoStore {
+  constructor() { this.mode = "demo"; this.me = null; this.key = "sgs-demo-v1"; this.db = store.get(this.key, null) || this.seed(); this.save(); }
+  save() { store.set(this.key, this.db); }
+  reset() { this.db = this.seed(); this.save(); }
+  nid() { return ++this.db.seq; }
+  fail(msg) { throw new Error(msg); }
+  user(id) { return this.db.users.find(u => u.id === id) || this.fail("Please log in first"); }
+  meU() { return this.user(this.me?.id); }
+  admin() { const u = this.meU(); if (!isAdmin(u)) this.fail("Admins only"); return u; }
+  seed() {
+    const now = Date.now(), H = 3600e3, D = 24 * H, iso = t => new Date(t).toISOString();
+    const db = {seq: 100, users: [], courses: [], requests: [], sessions: [], ratings: [], payouts: [], notes: [], downloads: [], rewards: []};
+    [["IT317","Project Management for IT"],["CSIT321","Application Development"],["IT342","Systems Integration and Architecture"],
+     ["CSIT327","Information Management 2"],["GE-MMW","Mathematics in the Modern World"]].forEach(([code, name], i) => db.courses.push({id: i + 1, code, name}));
+    [["Platform Admin","admin@cit.edu","admin",null,null,null],
+     ["Alex Rivera","alex.rivera@cit.edu","student","Group discussion","Mon-AM,Wed-PM,Fri-PM","IT317,CSIT321"],
+     ["Maya Santos","maya.santos@cit.edu","student","Group discussion","Mon-AM,Wed-PM,Thu-PM","IT317,IT342"],
+     ["Josh Lim","josh.lim@cit.edu","tutor","One-on-one","Wed-PM,Fri-PM,Sat-AM","CSIT321,CSIT327"],
+     ["Bea Cruz","bea.cruz@cit.edu","student","Quiet co-study","Tue-AM,Thu-AM","GE-MMW,IT342"]]
+      .forEach(([fullName, email, accountRole, preferredStudyStyle, availabilitySchedule, subjects], i) =>
+        db.users.push({id: i + 1, fullName, email, accountRole, preferredStudyStyle, availabilitySchedule, subjects, createdAt: iso(now - (40 - i) * D)}));
+    const U = id => db.users.find(u => u.id === id);
+    const req = (id, a, b, status, t) => db.requests.push({id, requesterId: a, targetUserId: b, matchScorePercentage: matchScore(U(a), U(b)), status, createdAt: iso(t)});
+    req(1, 2, 4, "ACCEPTED", now - 3 * D); req(2, 3, 2, "PENDING", now - 5 * H); req(3, 5, 4, "ACCEPTED", now - 2 * D);
+    db.sessions.push({id: 1, matchRequestId: 1, studentId: 2, status: "ENDED", startedAt: iso(now - D - 1.5 * H), endedAt: iso(now - D)});
+    db.sessions.push({id: 2, matchRequestId: 3, studentId: 5, status: "ACTIVE", startedAt: iso(now - 35 * 60e3), endedAt: null});
+    db.payouts.push({id: 1, sessionId: 1, amount: 150, payoutStatus: "PENDING", processedAt: null});
+    const note = (id, uploaderId, courseCode, title, status, t, extra = {}) => db.notes.push({id, uploaderId, courseCode, title,
+      originalFileName: title.replace(/[^\w]+/g, "_").slice(0, 40) + ".pdf", status, reviewedById: status === "PENDING" ? null : 1,
+      reviewedAt: status === "PENDING" ? null : iso(t + 6 * H), rejectionReason: null, downloadCount: 0, uploadedAt: iso(t), ...extra});
+    note(1, 3, "IT317", "Midterm Reviewer — Scope, Risk & WBS", "APPROVED", now - 9 * D);
+    note(2, 4, "CSIT321", "Spring Boot REST Cheatsheet", "APPROVED", now - 7 * D);
+    note(3, 2, "CSIT327", "Normalization 1NF–3NF Worked Examples", "PENDING", now - 4 * H);
+    note(4, 5, "GE-MMW", "Logic & Sets Summary Sheet", "APPROVED", now - 5 * D);
+    note(5, 2, "IT342", "Integration Patterns (scanned)", "REJECTED", now - 6 * D, {rejectionReason: "Scanned pages are hard to read — please re-upload a clearer copy."});
+    let rid = 1, did = 1;
+    db.notes.filter(n => n.status === "APPROVED").forEach(n => db.rewards.push({id: rid++, noteId: n.id, userId: n.uploaderId, sourceDownloadId: null, rewardType: "APPROVAL", pointsAwarded: APPROVAL_POINTS, cashBonus: 0, awardedAt: n.reviewedAt}));
+    [[1,5],[1,4],[2,2],[2,3],[2,5]].forEach(([noteId, userId], i) => {
+      const n = db.notes.find(x => x.id === noteId); n.downloadCount++;
+      const t = iso(now - (4 - i * .6) * D);
+      db.downloads.push({id: did, noteId, userId, downloadedAt: t});
+      db.rewards.push({id: rid++, noteId, userId: n.uploaderId, sourceDownloadId: did++, rewardType: "DOWNLOAD", pointsAwarded: DOWNLOAD_POINTS, cashBonus: 0, awardedAt: t});
+    });
+    return db;
+  }
+  /* users */
+  async users() { return clone(this.db.users); }
+  async register(b) {
+    if (!b.fullName?.trim() || !b.email?.trim()) this.fail("Name and email are required");
+    if (!b.email.includes("@")) this.fail("Enter a valid email");
+    if (this.db.users.some(u => u.email.toLowerCase() === b.email.trim().toLowerCase())) this.fail("That email is already registered");
+    const u = {id: this.nid(), fullName: b.fullName.trim(), email: b.email.trim(), preferredStudyStyle: b.preferredStudyStyle || null,
+               availabilitySchedule: b.availabilitySchedule || null, subjects: b.subjects || null, accountRole: "student", createdAt: new Date().toISOString()};
+    this.db.users.push(u); this.save(); return clone(u);
+  }
+  async login(email) {
+    if (!email?.trim()) this.fail("Email is required");
+    const u = this.db.users.find(x => x.email.toLowerCase() === email.trim().toLowerCase()); if (!u) this.fail("No account with that email"); return clone(u);
+  }
+  async updateUser(b) {
+    const u = this.meU();
+    if (b.fullName?.trim()) u.fullName = b.fullName.trim();
+    if (b.email?.trim() && b.email.trim().toLowerCase() !== u.email.toLowerCase()) {
+      if (this.db.users.some(x => x.email.toLowerCase() === b.email.trim().toLowerCase())) this.fail("That email is already registered");
+      u.email = b.email.trim();
+    }
+    u.preferredStudyStyle = b.preferredStudyStyle; u.availabilitySchedule = b.availabilitySchedule; u.subjects = b.subjects;
+    this.save(); return clone(u);
+  }
+  /* courses */
+  async courses() { return clone(this.db.courses).sort((a, b) => a.code.localeCompare(b.code)); }
+  async addCourse(code, name) {
+    this.admin(); if (!code?.trim() || !name?.trim()) this.fail("Course code and name are required");
+    const c = code.trim().toUpperCase(); if (this.db.courses.some(x => x.code.toUpperCase() === c)) this.fail(`Course ${c} already exists`);
+    const row = {id: this.nid(), code: c, name: name.trim()}; this.db.courses.push(row); this.save(); return row;
+  }
+  async deleteCourse(id) { this.admin(); this.db.courses = this.db.courses.filter(c => c.id !== id); this.save(); }
+  /* matching */
+  async suggestions() {
+    const me = this.meU();
+    return this.db.users.filter(u => u.id !== me.id && !isAdmin(u)).map(u => ({user: clone(u), score: matchScore(me, u)})).sort((a, b) => b.score - a.score);
+  }
+  async requests() { const id = this.me.id; return clone(this.db.requests.filter(r => r.requesterId === id || r.targetUserId === id)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)); }
+  async sendRequest(targetUserId) {
+    const me = this.meU(); if (me.id === targetUserId) this.fail("You can't match with yourself");
+    const t = this.db.users.find(u => u.id === targetUserId) || this.fail(`User ${targetUserId} not found`);
+    if (this.db.requests.some(r => r.status === "PENDING" && ((r.requesterId === me.id && r.targetUserId === t.id) || (r.requesterId === t.id && r.targetUserId === me.id))))
+      this.fail("A pending request already exists between you two");
+    const r = {id: this.nid(), requesterId: me.id, targetUserId: t.id, matchScorePercentage: matchScore(me, t), status: "PENDING", createdAt: new Date().toISOString()};
+    this.db.requests.push(r); this.save(); return clone(r);
+  }
+  async respond(id, accept) {
+    const r = this.db.requests.find(x => x.id === id) || this.fail("Request not found");
+    if (r.targetUserId !== this.me.id) this.fail("Only the target can respond");
+    if (r.status !== "PENDING") this.fail("Already " + r.status);
+    r.status = accept ? "ACCEPTED" : "DECLINED"; this.save(); return clone(r);
+  }
+  /* sessions */
+  reqOf(s) { return this.db.requests.find(r => r.id === s.matchRequestId); }
+  async sessions() {
+    const id = this.me.id;
+    return clone(this.db.sessions.filter(s => s.studentId === id || this.reqOf(s).targetUserId === id)).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  }
+  async startSession(rid) {
+    const r = this.db.requests.find(x => x.id === rid) || this.fail("Request not found"), me = this.me.id;
+    if (me !== r.requesterId && me !== r.targetUserId) this.fail("Not your match");
+    if (r.status !== "ACCEPTED") this.fail("Match must be accepted first");
+    if (this.db.sessions.some(s => s.matchRequestId === rid)) this.fail("Session already started");
+    const s = {id: this.nid(), matchRequestId: rid, studentId: r.requesterId, status: "ACTIVE", startedAt: new Date().toISOString(), endedAt: null};
+    this.db.sessions.push(s); this.save(); return clone(s);
+  }
+  async endSession(id) {
+    const s = this.db.sessions.find(x => x.id === id) || this.fail("Session not found"), me = this.me.id;
+    if (me !== s.studentId && me !== this.reqOf(s).targetUserId) this.fail("Not your session");
+    if (s.status !== "ACTIVE") this.fail("Session already ended");
+    s.status = "ENDED"; s.endedAt = new Date().toISOString();
+    const minutes = Math.floor((new Date(s.endedAt) - new Date(s.startedAt)) / 60000);
+    this.db.payouts.push({id: this.nid(), sessionId: s.id, amount: Math.round(HOURLY_RATE * minutes / 60 * 100) / 100, payoutStatus: "PENDING", processedAt: null});
+    this.save(); return clone(s);
+  }
+  async getRating(sid) { const r = this.db.ratings.find(x => x.sessionId === sid); return r ? clone(r) : null; }
+  async rate(sid, rating, reviewComment) {
+    const s = this.db.sessions.find(x => x.id === sid) || this.fail("Session not found");
+    if (this.me.id !== s.studentId) this.fail("Only the student can rate the tutor");
+    if (s.status !== "ENDED") this.fail("Session hasn't ended yet");
+    if (rating < 1 || rating > 5) this.fail("Rating must be 1 to 5");
+    if (this.db.ratings.some(r => r.sessionId === sid)) this.fail("Already rated");
+    const r = {id: this.nid(), sessionId: sid, rating, reviewComment, createdAt: new Date().toISOString()};
+    this.db.ratings.push(r); this.save(); return clone(r);
+  }
+  /* payouts */
+  async payouts() {
+    const me = this.meU();
+    const list = isAdmin(me) ? this.db.payouts : this.db.payouts.filter(p => this.reqOf(this.db.sessions.find(s => s.id === p.sessionId)).targetUserId === me.id);
+    return clone(list).sort((a, b) => b.id - a.id);
+  }
+  async markPaid(id) {
+    this.admin(); const p = this.db.payouts.find(x => x.id === id) || this.fail("Payout not found");
+    if (p.payoutStatus === "PAID") this.fail("Already paid");
+    p.payoutStatus = "PAID"; p.processedAt = new Date().toISOString(); this.save(); return clone(p);
+  }
+  /* notes + rewards */
+  sorted(list) { return clone(list).sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)); }
+  async notesApproved() { return this.sorted(this.db.notes.filter(n => n.status === "APPROVED")); }
+  async notesMine() { return this.sorted(this.db.notes.filter(n => n.uploaderId === this.me.id)); }
+  async notesPending() { this.admin(); return this.sorted(this.db.notes.filter(n => n.status === "PENDING")); }
+  async uploadNote({title, courseCode, file}) {
+    const me = this.meU();
+    if (!title?.trim()) this.fail("Enter a title for the note");
+    if (!this.db.courses.some(c => c.code.toUpperCase() === (courseCode || "").toUpperCase())) this.fail("The course selected does not exist");
+    if (!file || !file.size) this.fail("The file attached is invalid or missing");
+    let data = null;
+    if (file.size <= 400e3) data = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(file); });
+    const n = {id: this.nid(), uploaderId: me.id, courseCode: courseCode.toUpperCase(), title: title.trim(), originalFileName: file.name, data,
+               status: "PENDING", reviewedById: null, reviewedAt: null, rejectionReason: null, downloadCount: 0, uploadedAt: new Date().toISOString()};
+    this.db.notes.push(n); this.save(); const out = clone(n); delete out.data; return out;
+  }
+  pendingNote(id) { const n = this.db.notes.find(x => x.id === id) || this.fail("Note not found"); if (n.status !== "PENDING") this.fail("This note was already " + n.status.toLowerCase()); return n; }
+  async approve(id) {
+    const a = this.admin(), n = this.pendingNote(id);
+    Object.assign(n, {status: "APPROVED", reviewedById: a.id, reviewedAt: new Date().toISOString(), rejectionReason: null});
+    this.db.rewards.push({id: this.nid(), noteId: n.id, userId: n.uploaderId, sourceDownloadId: null, rewardType: "APPROVAL", pointsAwarded: APPROVAL_POINTS, cashBonus: 0, awardedAt: new Date().toISOString()});
+    this.save(); return clone(n);
+  }
+  async reject(id, reason) {
+    const a = this.admin(), n = this.pendingNote(id);
+    Object.assign(n, {status: "REJECTED", reviewedById: a.id, reviewedAt: new Date().toISOString(), rejectionReason: reason?.trim() || "Did not meet the quality guidelines"});
+    this.save(); return clone(n);
+  }
+  async download(id) {
+    const u = this.meU(), n = this.db.notes.find(x => x.id === id) || this.fail("Note not found");
+    const isUploader = n.uploaderId === u.id;
+    if (n.status !== "APPROVED" && !isUploader && !isAdmin(u)) this.fail("This note hasn't been approved yet");
+    if (n.status === "APPROVED" && !isUploader && !this.db.downloads.some(d => d.noteId === n.id && d.userId === u.id)) {
+      const d = {id: this.nid(), noteId: n.id, userId: u.id, downloadedAt: new Date().toISOString()};
+      this.db.downloads.push(d); n.downloadCount++;
+      this.db.rewards.push({id: this.nid(), noteId: n.id, userId: n.uploaderId, sourceDownloadId: d.id, rewardType: "DOWNLOAD", pointsAwarded: DOWNLOAD_POINTS, cashBonus: 0, awardedAt: d.downloadedAt});
+      this.save();
+    }
+    if (n.data) { const blob = await (await fetch(n.data)).blob(); return {blob, fileName: n.originalFileName}; }
+    const uploader = this.db.users.find(x => x.id === n.uploaderId);
+    const text = `${n.title}\nCourse: ${n.courseCode}\nShared by: ${uploader?.fullName}\n\n(Demo mode: sample note content. Files you upload yourself download as the real file.)\n`;
+    return {blob: new Blob([text], {type: "text/plain"}), fileName: (n.originalFileName || "note").replace(/\.\w+$/, "") + ".txt"};
+  }
+  async rewardsMine() { return clone(this.db.rewards.filter(r => r.userId === this.me.id)).sort((a, b) => b.awardedAt.localeCompare(a.awardedAt)); }
+  async leaderboard() {
+    const m = new Map();
+    this.db.rewards.forEach(r => m.set(r.userId, (m.get(r.userId) || 0) + r.pointsAwarded));
+    return [...m].map(([userId, points]) => ({userId, fullName: this.db.users.find(u => u.id === userId)?.fullName, points})).sort((a, b) => b.points - a.points);
+  }
+}
+
+/* ============================================================
+   App state + routing
+   ============================================================ */
+const S = { api: null, me: null, users: [], courses: [], userMap: new Map() };
+const nameOf = id => S.userMap.get(id)?.fullName || `User #${id}`;
+const userOf = id => S.userMap.get(id) || {id, fullName: `User #${id}`};
+
+async function detectMode() {
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch("/api/courses", {signal: ctl.signal}); clearTimeout(t);
+    if (r.ok && (r.headers.get("content-type") || "").includes("json")) { await r.json(); return new ApiStore(); }
+  } catch {}
+  return new DemoStore();
+}
+async function refreshDirectory() {
+  [S.users, S.courses] = await Promise.all([S.api.users(), S.api.courses()]);
+  S.userMap = new Map(S.users.map(u => [u.id, u]));
+  if (S.me) { S.me = S.userMap.get(S.me.id) || S.me; S.api.me = S.me; }
+}
+const sessionKey = () => "sgs-uid-" + S.api.mode;
+
+async function boot() {
+  S.api = await detectMode();
+  await refreshDirectory();
+  const uid = store.get(sessionKey(), null);
+  S.me = uid ? S.userMap.get(uid) || null : null;
+  S.api.me = S.me;
+  window.addEventListener("hashchange", render);
+  render();
+}
+function signIn(u) { S.me = u; S.api.me = u; store.set(sessionKey(), u.id); location.hash = isAdmin(u) ? "#/admin/review" : "#/dashboard"; render(); }
+function signOut() { S.me = null; S.api.me = null; store.del(sessionKey()); location.hash = ""; render(); }
+
+function navItems() {
+  if (isAdmin(S.me)) return [
+    ["TODAY"], ["#/dashboard", "grid", "Dashboard"],
+    ["ADMIN"], ["#/admin/review", "shield", "Review Notes", "pendingNotes"], ["#/admin/courses", "book", "Courses"], ["#/earnings", "wallet", "Payouts"],
+    ["LEARN"], ["#/notes", "note", "Notes Library"], ["#/rewards", "trophy", "Leaderboard"],
+  ];
+  return [
+    ["TODAY"], ["#/dashboard", "grid", "Dashboard"], ["#/profile", "user", "Profile"],
+    ["CONNECT"], ["#/match", "users", "Find Match"], ["#/requests", "inbox", "Requests", "incoming"], ["#/sessions", "clock", "My Sessions", "active"],
+    ["LEARN"], ["#/notes", "note", "Notes"], ["#/rewards", "trophy", "Rewards"],
+    ["PLAN"], ["#/tasks", "list", "Tasks"], ["#/earnings", "wallet", "Tutor Earnings"],
+  ];
+}
+const ROUTES = {
+  "#/dashboard": pageDashboard, "#/profile": pageProfile, "#/match": pageMatch, "#/requests": pageRequests, "#/sessions": pageSessions,
+  "#/notes": pageNotes, "#/rewards": pageRewards, "#/tasks": pageTasks, "#/earnings": pageEarnings,
+  "#/admin/review": pageReview, "#/admin/courses": pageCourses,
+};
+
+let renderSeq = 0;
+async function render() {
+  const seq = ++renderSeq;
+  if (!S.me) return renderLanding();
+  let route = location.hash.split("?")[0];
+  if (!ROUTES[route]) { location.replace("#/dashboard"); route = "#/dashboard"; }
+  if (!$(".shell")) renderShell();
+  $$(".nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === route));
+  updateTop();
+  const el = $("#page");
+  try {
+    await refreshDirectory();
+    const html = await ROUTES[route]();
+    if (seq !== renderSeq) return;
+    el.innerHTML = html;
+    tickTimers();
+    updateCounts();
+  } catch (e) { if (seq === renderSeq) el.innerHTML = `<div class="card"><h3>Something went wrong</h3><p class="muted">${esc(e.message)}</p></div>`; }
+}
+function renderShell() {
+  $("#app").innerHTML = `
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"><div class="logo">${I("users")}</div><div>Smart Group<small>Study Platform</small></div></div>
+      <nav class="nav">${navItems().map(n => n.length === 1 ? `<div class="sec">${n[0]}</div>`
+        : `<a href="${n[0]}">${I(n[1])}<span>${n[2]}</span>${n[3] ? `<span class="count hidden" data-count="${n[3]}"></span>` : ""}</a>`).join("")}</nav>
+      <div class="foot">Smart Group v1 · <span style="color:var(--green)">Team Delta</span></div>
+    </aside>
+    <div class="main">
+      <header class="top">
+        <div id="me-chip" class="row"></div>
+        <div class="grow"></div>
+        <span id="mode-chip"></span>
+        <button class="btn ghost sm" data-act="signout">${I("logout")} Sign out</button>
+      </header>
+      <main class="content" id="page"></main>
+    </div>
+  </div>`;
+}
+function updateTop() {
+  $("#me-chip").innerHTML = `${av(S.me)}<div><b style="font-size:13px">Hi, ${esc(isAdmin(S.me) ? "Admin" : S.me.fullName.split(" ")[0])}</b><div class="tiny muted">${esc(roleLabel(S.me))}</div></div>`;
+  $("#mode-chip").innerHTML = S.api.mode === "api"
+    ? `<span class="badge b-ok"><span class="dot"></span>Connected to server</span>`
+    : `<span class="row"><span class="badge b-violet"><span class="dot"></span>Demo mode · saved in this browser</span><button class="btn ghost sm" data-act="resetDemo" title="Restore the sample data">Reset demo</button></span>`;
+}
+async function updateCounts() {
+  try {
+    if (isAdmin(S.me)) { setCount("pendingNotes", (await S.api.notesPending()).length); return; }
+    const [reqs, sess] = await Promise.all([S.api.requests(), S.api.sessions()]);
+    setCount("incoming", reqs.filter(r => r.targetUserId === S.me.id && r.status === "PENDING").length);
+    setCount("active", sess.filter(s => s.status === "ACTIVE").length);
+  } catch {}
+}
+function setCount(k, n) { const el = $(`[data-count="${k}"]`); if (el) { el.textContent = n; el.classList.toggle("hidden", !n); } }
+const roleLabel = u => isAdmin(u) ? "Administrator" : (u.accountRole || "student").replace(/^\w/, c => c.toUpperCase());
+const statusBadge = s => {
+  const m = {PENDING: "b-pending", ACCEPTED: "b-ok", APPROVED: "b-ok", PAID: "b-ok", ACTIVE: "b-info", ENDED: "b-neutral", DECLINED: "b-bad", REJECTED: "b-bad"};
+  return `<span class="badge ${m[s] || "b-neutral"}">${esc((s || "").toLowerCase().replace(/^\w/, c => c.toUpperCase()))}</span>`;
+};
+
+/* ============================================================
+   Landing / auth
+   ============================================================ */
+function renderLanding() {
+  const people = S.users.slice().sort((a, b) => (isAdmin(a) - isAdmin(b)) || a.id - b.id);
+  $("#app").innerHTML = `
+  <div class="landing">
+    <section class="hero">
+      <div class="brand">${`<div class="logo">${I("users")}</div>`} Smart Group Study</div>
+      <span class="pill">Study better, together</span>
+      <h1>Find the<br>people who<br>help you learn.</h1>
+      <p>Smart Group Study connects CIT-U students with compatible classmates for focused, reliable study sessions — matched on subjects, schedules and study style. Share notes, earn rewards, and book peer tutors.</p>
+      <div class="pillars"><div><b>Connect</b><span>with classmates who fit</span></div><div><b>Schedule</b><span>sessions that work</span></div><div><b>Grow</b><span>with every note shared</span></div></div>
+    </section>
+    <section class="authwrap">
+      <div class="auth col" style="gap:16px">
+        <div class="tabs"><button class="tab on" data-act="authTab" data-tab="in">Sign in</button><button class="tab" data-act="authTab" data-tab="up">Create account</button></div>
+        <form id="f-in" class="col" style="gap:12px" data-form="login">
+          <label class="f">School email<input class="in" name="email" type="email" placeholder="you@cit.edu" required></label>
+          <button class="btn primary" style="justify-content:center">Sign in</button>
+          <div class="small muted" style="margin-top:6px">${S.api.mode === "demo" ? "Demo accounts — click one to sign in:" : "Accounts on this server:"}</div>
+          <div class="col" style="max-height:260px;overflow:auto">${people.map(u => `
+            <button type="button" class="acct" data-act="quickLogin" data-id="${u.id}">${av(u)}
+              <div class="grow"><b style="font-size:13px">${esc(u.fullName)}</b><div class="tiny muted">${esc(u.email)}</div></div>
+              <span class="badge ${isAdmin(u) ? "b-violet" : u.accountRole === "tutor" ? "b-info" : "b-neutral"}">${esc(roleLabel(u))}</span></button>`).join("")}</div>
+        </form>
+        <form id="f-up" class="col hidden" style="gap:12px" data-form="register">
+          <label class="f">Full name<input class="in" name="fullName" required placeholder="Juan Dela Cruz"></label>
+          <label class="f">School email<input class="in" name="email" type="email" required placeholder="juan.delacruz@cit.edu"></label>
+          <label class="f">Preferred study style<select class="in" name="preferredStudyStyle">${STYLES.map(s => `<option>${s}</option>`).join("")}</select></label>
+          <button class="btn primary" style="justify-content:center">Create account</button>
+          <div class="tiny muted">Next, pick your subjects and free time on your profile so we can match you.</div>
+        </form>
+        <div class="tiny dim" style="text-align:center">${S.api.mode === "demo" ? "Running without a server — your changes stay in this browser." : "Connected to the StudyBuddy server."}</div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ============================================================
+   Pages
+   ============================================================ */
+async function pageDashboard() {
+  if (isAdmin(S.me)) return adminDashboard();
+  const [reqs, sess, sugg, rewards, mine, lb] = await Promise.all([S.api.requests(), S.api.sessions(), S.api.suggestions(), S.api.rewardsMine(), S.api.notesMine(), S.api.leaderboard()]);
+  const points = rewards.reduce((a, r) => a + r.pointsAwarded, 0);
+  const incoming = reqs.filter(r => r.targetUserId === S.me.id && r.status === "PENDING");
+  const active = sess.filter(s => s.status === "ACTIVE");
+  const sessionReqIds = new Set(sess.map(s => s.matchRequestId));
+  const readyToStart = reqs.filter(r => r.status === "ACCEPTED" && !sessionReqIds.has(r.id));
+  const ended = sess.filter(s => s.status === "ENDED" && s.studentId === S.me.id);
+  const unrated = [];
+  for (const s of ended) if (!(await S.api.getRating(s.id))) unrated.push(s);
+  const tasksDue = getTasks().filter(t => t.status !== "done" && t.due).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 2);
+  const actions = [];
+  incoming.forEach(r => actions.push({t: `${nameOf(r.requesterId)} wants to study with you`, s: `${r.matchScorePercentage}% match`, b: `<button class="btn primary sm" data-act="respond" data-id="${r.id}" data-ok="1">Accept</button><button class="btn sm" data-act="respond" data-id="${r.id}" data-ok="0">Decline</button>`}));
+  readyToStart.forEach(r => actions.push({t: `Start your session with ${nameOf(r.requesterId === S.me.id ? r.targetUserId : r.requesterId)}`, s: "Match accepted", b: `<button class="btn primary sm" data-act="startSession" data-id="${r.id}">${I("play")} Start</button>`}));
+  active.forEach(s => actions.push({t: `Session in progress`, s: `<span data-since="${s.startedAt}"></span> elapsed`, b: `<a class="btn sm" href="#/sessions">Open</a>`}));
+  unrated.forEach(s => actions.push({t: `Rate your session with ${nameOf(partnerOf(s, reqs))}`, s: `Ended ${ago(s.endedAt)}`, b: `<button class="btn sm" data-act="rateOpen" data-id="${s.id}">${I("star")} Rate</button>`}));
+  tasksDue.forEach(t => actions.push({t: esc(t.title), s: `Task due ${fmtDate(t.due)}`, b: `<a class="btn sm" href="#/tasks">View</a>`}));
+  const complete = profileCompletion(S.me);
+  if (complete < 100) actions.push({t: "Finish your profile for better matches", s: `${complete}% complete`, b: `<a class="btn sm" href="#/profile">Complete</a>`});
+  const top = sugg.slice(0, 3);
+  const pendingWith = new Set(reqs.filter(r => r.status === "PENDING").map(r => r.requesterId === S.me.id ? r.targetUserId : r.requesterId));
+  const myRank = lb.findIndex(r => r.userId === S.me.id);
+  return `
+  <div class="banner"><b>STUDY TOGETHER:</b><span class="grow">Match with classmates who share your subjects and availability.</span><a class="btn light sm" href="#/match">Find a group</a></div>
+  <div class="card row wrap" style="gap:16px">
+    <div class="logo" style="width:52px;height:52px;border-radius:12px">${I("book")}</div>
+    <div class="grow"><h2 style="font-size:20px">Welcome back, ${esc(S.me.fullName.split(" ")[0])}!</h2><div class="small muted">Small progress, repeated daily, adds up.</div></div>
+    <span class="badge b-info" style="padding:6px 12px">${I("trophy")} ${points} pts${myRank >= 0 ? ` · Rank #${myRank + 1}` : ""}</span>
+  </div>
+  <div class="grid g4">
+    <div class="stat c1"><div class="l">Reward points</div><div class="n">${points}</div></div>
+    <div class="stat c2"><div class="l">Requests waiting</div><div class="n">${incoming.length}</div></div>
+    <div class="stat c4"><div class="l">Active sessions</div><div class="n">${active.length}</div></div>
+    <div class="stat c3"><div class="l">Notes shared</div><div class="n">${mine.filter(n => n.status === "APPROVED").length}</div></div>
+  </div>
+  <div class="card">
+    <div class="row between wrap"><div><h3>Next actions</h3><div class="sub">What needs you right now.</div></div>
+      <div class="row"><a class="btn primary sm" href="#/notes?tab=upload">${I("up")} Upload notes</a><a class="btn sm" href="#/tasks">${I("plus")} Add task</a></div></div>
+    <div class="list" style="margin-top:8px">${actions.length ? actions.map(a => `<div class="item"><div class="grow"><b>${a.t}</b><div class="small muted">${a.s}</div></div><div class="row">${a.b}</div></div>`).join("")
+      : `<div class="empty" style="margin-top:8px"><b>Plan your next small win</b>Nothing is waiting. Find a study partner or add a task to get going.<div class="row" style="justify-content:center;margin-top:12px"><a class="btn primary sm" href="#/match">Find a match</a><a class="btn sm" href="#/tasks">Add first task</a></div></div>`}</div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="row between"><h3>Top matches for you</h3><a class="small" href="#/match">See all</a></div>
+      <div class="list" style="margin-top:6px">${top.map(m => `<div class="item">${av(m.user)}<div class="grow"><b>${esc(m.user.fullName)}</b><div class="small muted">${esc(m.user.preferredStudyStyle || "No style set")}</div>
+        <div class="bar" style="margin-top:6px;max-width:220px"><i style="width:${m.score}%"></i></div></div><b style="min-width:42px;text-align:right">${m.score}%</b>
+        ${pendingWith.has(m.user.id) ? `<span class="badge b-pending">Pending</span>` : `<button class="btn sm" data-act="sendReq" data-id="${m.user.id}">${I("send")} Request</button>`}</div>`).join("") || `<div class="empty">No other students yet.</div>`}</div></div>
+    <div class="card"><div class="row between"><h3>Note sharing leaderboard</h3><a class="small" href="#/rewards">Rewards</a></div>${leaderboardHtml(lb.slice(0, 5))}</div>
+  </div>`;
+}
+async function adminDashboard() {
+  const [pending, approved, payouts] = await Promise.all([S.api.notesPending(), S.api.notesApproved(), S.api.payouts()]);
+  const unpaid = payouts.filter(p => p.payoutStatus === "PENDING");
+  return `
+  <div class="pagehead"><div><h2>Admin overview</h2><div class="muted small">Keep the notes library healthy and tutors paid.</div></div></div>
+  <div class="grid g4">
+    <div class="stat c2"><div class="l">Notes awaiting review</div><div class="n">${pending.length}</div></div>
+    <div class="stat c3"><div class="l">Approved notes</div><div class="n">${approved.length}</div></div>
+    <div class="stat c4"><div class="l">Registered users</div><div class="n">${S.users.length}</div></div>
+    <div class="stat c1"><div class="l">Unpaid tutor payouts</div><div class="n">${peso(unpaid.reduce((a, p) => a + Number(p.amount), 0))}</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="row between"><h3>Review queue</h3><a class="btn primary sm" href="#/admin/review">Open queue</a></div>
+      <div class="list" style="margin-top:6px">${pending.slice(0, 5).map(n => `<div class="item">${I("note")}<div class="grow"><b>${esc(n.title)}</b><div class="small muted">${esc(n.courseCode)} · ${esc(nameOf(n.uploaderId))} · ${ago(n.uploadedAt)}</div></div>${statusBadge(n.status)}</div>`).join("") || `<div class="empty">No pending notes. All caught up.</div>`}</div></div>
+    <div class="card"><div class="row between"><h3>Courses</h3><a class="btn sm" href="#/admin/courses">Manage</a></div>
+      <div class="chips" style="margin-top:12px">${S.courses.map(c => `<span class="chip">${esc(c.code)} · ${esc(c.name)}</span>`).join("")}</div></div>
+  </div>`;
+}
+const partnerOf = (s, reqs) => { const r = reqs.find(x => x.id === s.matchRequestId); if (!r) return 0; return r.requesterId === S.me.id ? r.targetUserId : r.requesterId; };
+function profileCompletion(u) { let p = 25; if (u.preferredStudyStyle) p += 25; if (csv(u.availabilitySchedule).length) p += 25; if (csv(u.subjects).length) p += 25; return p; }
+function leaderboardHtml(rows) {
+  if (!rows.length) return `<div class="empty" style="margin-top:10px">No points yet — be the first to share notes.</div>`;
+  return `<div class="col" style="margin-top:8px;gap:2px">${rows.map((r, i) => `<div class="lb-row ${r.userId === S.me.id ? "me" : ""}">
+    <span class="rank r${i + 1}">${i + 1}</span>${av(userOf(r.userId))}<b class="grow">${esc(r.fullName || nameOf(r.userId))}${r.userId === S.me.id ? ` <span class="tiny muted">(you)</span>` : ""}</b><b>${r.points} pts</b></div>`).join("")}</div>`;
+}
+
+/* ---- Profile ---- */
+async function pageProfile() {
+  const u = S.me, slots = new Set(csv(u.availabilitySchedule)), subs = new Set(csv(u.subjects).map(s => s.toUpperCase()));
+  const pc = profileCompletion(u);
+  return `
+  <div class="pagehead"><div><h2>Profile &amp; Preferences</h2><div class="muted small">Your study style, free time and subjects decide who you're matched with.</div></div></div>
+  <div class="grid" style="grid-template-columns:minmax(220px,300px) 1fr;align-items:start">
+    <div class="card col" style="align-items:center;text-align:center;gap:10px">
+      ${av(u, "lg")}<div><h3 style="font-size:17px">${esc(u.fullName)}</h3><div class="small muted">${esc(u.email)}</div></div>
+      <span class="badge ${u.accountRole === "tutor" ? "b-info" : "b-neutral"}">${esc(roleLabel(u))}</span>
+      <div style="width:100%;text-align:left;margin-top:8px"><div class="row between small"><b>Profile completion</b><b>${pc}%</b></div><div class="bar" style="margin-top:6px"><i style="width:${pc}%"></i></div></div>
+      <div class="small muted" style="width:100%;text-align:left">Joined ${fmtDate(u.createdAt)}</div>
+    </div>
+    <form class="card col" style="gap:16px" data-form="profile">
+      <h3>Personal information</h3>
+      <div class="grid g2"><label class="f">Full name<input class="in" name="fullName" value="${esc(u.fullName)}" required></label>
+        <label class="f">Email<input class="in" name="email" type="email" value="${esc(u.email)}" required></label></div>
+      <label class="f">Preferred study style<select class="in" name="preferredStudyStyle"><option value="">— choose —</option>${STYLES.map(s => `<option ${s === u.preferredStudyStyle ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+      <div class="col"><span class="f" style="font-size:12px;font-weight:600;color:var(--muted)">Availability <span class="dim">— tap the blocks when you're free</span></span>
+        <div class="slotgrid"><span></span>${DAYS.map(d => `<span class="h">${d}</span>`).join("")}
+          ${["AM", "PM"].map(p => `<span class="h">${p}</span>${DAYS.map(d => `<button type="button" class="slot ${slots.has(`${d}-${p}`) ? "on" : ""}" data-slot="${d}-${p}" data-act="toggle">${p === "AM" ? "Morning" : "Afternoon"}</button>`).join("")}`).join("")}</div></div>
+      <div class="col"><span style="font-size:12px;font-weight:600;color:var(--muted)">Subjects for matching</span>
+        <div class="chips">${S.courses.map(c => `<button type="button" class="chip ${subs.has(c.code.toUpperCase()) ? "on" : ""}" data-sub="${esc(c.code)}" data-act="toggle" title="${esc(c.name)}">${esc(c.code)}</button>`).join("") || `<span class="muted small">No courses yet — ask an admin to add some.</span>`}</div></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn primary">Save changes</button></div>
+    </form>
+  </div>`;
+}
+
+/* ---- Find match ---- */
+async function pageMatch() {
+  const [sugg, reqs] = await Promise.all([S.api.suggestions(), S.api.requests()]);
+  const q = new URLSearchParams(location.hash.split("?")[1] || ""); const filter = q.get("subject") || "";
+  const relation = new Map();
+  reqs.forEach(r => { const other = r.requesterId === S.me.id ? r.targetUserId : r.requesterId; if (r.status !== "DECLINED" && !relation.has(other)) relation.set(other, r.status); });
+  const mySlots = csv(S.me.availabilitySchedule), mySubs = csv(S.me.subjects).map(s => s.toUpperCase());
+  const list = sugg.filter(m => !filter || csv(m.user.subjects).map(s => s.toUpperCase()).includes(filter));
+  return `
+  <div class="pagehead"><div><h2>Find your study match</h2><div class="muted small">Ranked by shared study style (30%), free time (35%) and subjects (35%).</div></div>
+    <select class="in" style="width:auto" data-act="filterSubject"><option value="">All subjects</option>${S.courses.map(c => `<option ${filter === c.code ? "selected" : ""} value="${esc(c.code)}">${esc(c.code)}</option>`).join("")}</select></div>
+  ${profileCompletion(S.me) < 100 ? `<div class="banner soft">${I("spark")}<span class="grow">Add your subjects and free time to get more accurate matches.</span><a class="btn sm" href="#/profile">Update profile</a></div>` : ""}
+  <div class="grid g2">${list.map(m => {
+    const u = m.user, shSubs = csv(u.subjects).filter(s => mySubs.includes(s.toUpperCase())), shSlots = csv(u.availabilitySchedule).filter(s => mySlots.includes(s));
+    const rel = relation.get(u.id);
+    return `<div class="card match">
+      <div class="ring" style="--p:${m.score};--c:${m.score >= 70 ? "var(--green)" : m.score >= 40 ? "var(--teal)" : "var(--amber)"}"><span>${m.score}%</span></div>
+      <div class="grow col" style="gap:8px">
+        <div class="row">${av(u)}<div class="grow"><b>${esc(u.fullName)}</b><div class="tiny muted">${esc(u.preferredStudyStyle || "No study style set")}</div></div>
+          <span class="badge ${u.accountRole === "tutor" ? "b-info" : "b-neutral"}">${esc(roleLabel(u))}</span></div>
+        <div class="small"><span class="muted">Shared subjects:</span> ${shSubs.length ? shSubs.map(s => `<span class="badge b-info">${esc(s)}</span>`).join(" ") : `<span class="dim">none</span>`}</div>
+        <div class="small"><span class="muted">Free at the same time:</span> ${shSlots.length ? shSlots.map(s => `<span class="badge b-neutral">${esc(s)}</span>`).join(" ") : `<span class="dim">no overlap</span>`}</div>
+        <div class="row" style="justify-content:flex-end">${rel === "PENDING" ? `<span class="badge b-pending">Request pending</span>` : rel === "ACCEPTED" ? `<span class="badge b-ok">Matched</span><a class="btn sm" href="#/requests">View</a>`
+          : `<button class="btn primary sm" data-act="sendReq" data-id="${u.id}">${I("send")} Send match request</button>`}</div>
+      </div></div>`; }).join("") || `<div class="empty">No students match that filter yet.</div>`}</div>`;
+}
+
+/* ---- Requests ---- */
+async function pageRequests() {
+  const [reqs, sess] = await Promise.all([S.api.requests(), S.api.sessions()]);
+  const tab = new URLSearchParams(location.hash.split("?")[1] || "").get("tab") || "in";
+  const bySession = new Map(sess.map(s => [s.matchRequestId, s]));
+  const rows = reqs.filter(r => tab === "in" ? r.targetUserId === S.me.id : r.requesterId === S.me.id);
+  const nIn = reqs.filter(r => r.targetUserId === S.me.id && r.status === "PENDING").length;
+  return `
+  <div class="pagehead"><div><h2>Match requests</h2><div class="muted small">Accept a request, then start a study session together.</div></div>
+    <div class="seg"><button class="${tab === "in" ? "on" : ""}" data-act="go" data-to="#/requests?tab=in">Incoming${nIn ? ` (${nIn})` : ""}</button><button class="${tab === "out" ? "on" : ""}" data-act="go" data-to="#/requests?tab=out">Sent</button></div></div>
+  <div class="card">${rows.length ? `<table class="t"><thead><tr><th>${tab === "in" ? "From" : "To"}</th><th>Match</th><th>Status</th><th>Sent</th><th style="text-align:right">Action</th></tr></thead><tbody>
+    ${rows.map(r => { const other = tab === "in" ? r.requesterId : r.targetUserId, s = bySession.get(r.id); let act = "";
+      if (r.status === "PENDING" && tab === "in") act = `<button class="btn primary sm" data-act="respond" data-id="${r.id}" data-ok="1">Accept</button> <button class="btn sm" data-act="respond" data-id="${r.id}" data-ok="0">Decline</button>`;
+      else if (r.status === "PENDING") act = `<span class="small muted">Waiting for reply</span>`;
+      else if (r.status === "ACCEPTED" && !s) act = `<button class="btn primary sm" data-act="startSession" data-id="${r.id}">${I("play")} Start session</button>`;
+      else if (s) act = `<a class="btn sm" href="#/sessions">Session ${s.status === "ACTIVE" ? "in progress" : "ended"}</a>`;
+      return `<tr><td><div class="row">${av(userOf(other))}<div><b>${esc(nameOf(other))}</b><div class="tiny muted">${esc(roleLabel(userOf(other)))}</div></div></div></td>
+        <td><b>${r.matchScorePercentage}%</b></td><td>${statusBadge(r.status)}</td><td class="muted">${ago(r.createdAt)}</td><td style="text-align:right">${act}</td></tr>`; }).join("")}
+    </tbody></table>` : `<div class="empty"><b>${tab === "in" ? "No incoming requests" : "You haven't sent any requests"}</b>${tab === "in" ? "When classmates want to study with you, they'll show up here." : "Find someone compatible and send a request."}<div style="margin-top:12px"><a class="btn primary sm" href="#/match">Find a match</a></div></div>`}</div>`;
+}
+
+/* ---- Sessions ---- */
+async function pageSessions() {
+  const [sess, reqs, payouts] = await Promise.all([S.api.sessions(), S.api.requests(), S.api.payouts()]);
+  const ratings = new Map(); for (const s of sess) if (s.status === "ENDED") ratings.set(s.id, await S.api.getRating(s.id));
+  const payBySession = new Map(payouts.map(p => [p.sessionId, p]));
+  const card = s => {
+    const r = reqs.find(x => x.id === s.matchRequestId), iStudent = s.studentId === S.me.id, partner = partnerOf(s, reqs), rating = ratings.get(s.id), pay = payBySession.get(s.id);
+    return `<div class="card row wrap" style="gap:14px">${av(userOf(partner))}
+      <div class="grow"><div class="row wrap"><b>${esc(nameOf(partner))}</b>${statusBadge(s.status)}<span class="badge b-neutral">${iStudent ? "You're the student" : "You're tutoring"}</span>${r ? `<span class="tiny muted">${r.matchScorePercentage}% match</span>` : ""}</div>
+        <div class="small muted" style="margin-top:4px">Started ${fmtDT(s.startedAt)} · ${s.status === "ACTIVE" ? `<b style="color:#8fb3ff" data-since="${s.startedAt}"></b> so far` : `lasted ${dur(new Date(s.endedAt) - new Date(s.startedAt))}`}
+        ${pay ? ` · Tutor payout <b style="color:var(--text)">${peso(pay.amount)}</b> ${statusBadge(pay.payoutStatus)}` : ""}</div>
+        ${rating ? `<div class="small" style="margin-top:4px;color:#fbbf24">${"★".repeat(rating.rating)}<span style="color:#33415f">${"★".repeat(5 - rating.rating)}</span> <span class="muted">${esc(rating.reviewComment || "")}</span></div>` : ""}</div>
+      <div class="row">${s.status === "ACTIVE" ? `<button class="btn danger sm" data-act="endSession" data-id="${s.id}">${I("stop")} End session</button>`
+        : iStudent && !rating ? `<button class="btn sm" data-act="rateOpen" data-id="${s.id}">${I("star")} Rate tutor</button>` : ""}</div></div>`;
+  };
+  const active = sess.filter(s => s.status === "ACTIVE"), past = sess.filter(s => s.status !== "ACTIVE");
+  return `
+  <div class="pagehead"><div><h2>My sessions</h2><div class="muted small">Ending a session calculates the tutor payout at ${peso(HOURLY_RATE)}/hour.</div></div><a class="btn primary sm" href="#/requests">${I("play")} Start from a match</a></div>
+  <h3 class="small muted" style="letter-spacing:.08em">IN PROGRESS</h3>${active.map(card).join("") || `<div class="empty">No session running. Start one from an accepted match.</div>`}
+  <h3 class="small muted" style="letter-spacing:.08em;margin-top:6px">PAST SESSIONS</h3>${past.map(card).join("") || `<div class="empty">Finished sessions will appear here.</div>`}`;
+}
+
+/* ---- Notes ---- */
+async function pageNotes() {
+  const q = new URLSearchParams(location.hash.split("?")[1] || ""); const tab = q.get("tab") || "library", course = q.get("course") || "", term = q.get("q") || "";
+  const admin = isAdmin(S.me);
+  const tabs = `<div class="seg"><button class="${tab === "library" ? "on" : ""}" data-act="go" data-to="#/notes">Library</button>${admin ? "" : `<button class="${tab === "mine" ? "on" : ""}" data-act="go" data-to="#/notes?tab=mine">My uploads</button><button class="${tab === "upload" ? "on" : ""}" data-act="go" data-to="#/notes?tab=upload">${I("up")} Upload</button>`}</div>`;
+  const head = `<div class="pagehead"><div><h2>Notes</h2><div class="muted small">Share quality notes: +${APPROVAL_POINTS} pts when approved, +${DOWNLOAD_POINTS} pts each time a classmate downloads.</div></div>${tabs}</div>`;
+  if (tab === "upload") return head + `
+    <form class="card col" style="gap:14px;max-width:620px" data-form="upload">
+      <h3>Upload notes</h3><div class="sub" style="margin-top:-8px">Your note is saved as <b>pending</b> until an admin reviews it.</div>
+      <label class="f">Course<select class="in" name="courseCode" required><option value="">— select the course —</option>${S.courses.map(c => `<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.name)}</option>`).join("")}</select></label>
+      <label class="f">Title<input class="in" name="title" required maxlength="200" placeholder="e.g. Finals reviewer — Chapter 5 to 8"></label>
+      <label class="f">File<input class="in" name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md,.png,.jpg,.jpeg"></label>
+      <div class="row" style="justify-content:flex-end"><button class="btn primary">${I("up")} Upload for review</button></div>
+    </form>`;
+  if (tab === "mine") {
+    const mine = await S.api.notesMine();
+    return head + `<div class="card">${mine.length ? `<table class="t"><thead><tr><th>Title</th><th>Course</th><th>Status</th><th>Downloads</th><th>Uploaded</th><th></th></tr></thead><tbody>
+      ${mine.map(n => `<tr><td><b>${esc(n.title)}</b>${n.rejectionReason ? `<div class="tiny" style="color:#fca5a5">Reason: ${esc(n.rejectionReason)}</div>` : ""}</td><td>${esc(n.courseCode)}</td><td>${statusBadge(n.status)}</td>
+        <td>${n.downloadCount}</td><td class="muted">${fmtDate(n.uploadedAt)}</td><td style="text-align:right"><button class="btn ghost sm" data-act="download" data-id="${n.id}">${I("down")}</button></td></tr>`).join("")}
+      </tbody></table>` : `<div class="empty"><b>No uploads yet</b>Share your first reviewer and start earning points.<div style="margin-top:12px"><a class="btn primary sm" href="#/notes?tab=upload">Upload notes</a></div></div>`}</div>`;
+  }
+  let notes = await S.api.notesApproved();
+  if (course) notes = notes.filter(n => n.courseCode === course);
+  if (term) notes = notes.filter(n => (n.title + " " + nameOf(n.uploaderId)).toLowerCase().includes(term.toLowerCase()));
+  return head + `
+    <div class="row wrap"><input class="in" style="max-width:320px" placeholder="Search notes or uploaders…" value="${esc(term)}" data-act="searchNotes">
+      <select class="in" style="width:auto" data-act="filterNotes"><option value="">All courses</option>${S.courses.map(c => `<option ${course === c.code ? "selected" : ""} value="${esc(c.code)}">${esc(c.code)}</option>`).join("")}</select></div>
+    <div class="grid g3">${notes.map(n => `<div class="card col" style="gap:10px">
+      <div class="row between"><span class="badge b-info">${esc(n.courseCode)}</span><span class="tiny muted">${I("down")} ${n.downloadCount}</span></div>
+      <h3 style="font-size:14.5px">${esc(n.title)}</h3>
+      <div class="row small muted">${av(userOf(n.uploaderId))}<div class="grow">${esc(nameOf(n.uploaderId))}<div class="tiny dim">${fmtDate(n.uploadedAt)}</div></div></div>
+      ${n.uploaderId === S.me.id ? `<span class="badge b-neutral" style="align-self:flex-start">Your note</span>` : `<button class="btn sm" style="align-self:flex-start" data-act="download" data-id="${n.id}">${I("down")} Download</button>`}
+    </div>`).join("") || `<div class="empty" style="grid-column:1/-1"><b>No notes found</b>Try another course or search term.</div>`}</div>`;
+}
+
+/* ---- Rewards ---- */
+async function pageRewards() {
+  const admin = isAdmin(S.me);
+  const [lb, mine, notes] = await Promise.all([S.api.leaderboard(), admin ? [] : S.api.rewardsMine(), S.api.notesApproved()]);
+  const noteTitle = new Map(notes.map(n => [n.id, n.title]));
+  if (!admin) (await S.api.notesMine()).forEach(n => noteTitle.set(n.id, n.title));
+  const total = mine.reduce((a, r) => a + r.pointsAwarded, 0);
+  return `
+  <div class="pagehead"><div><h2>${admin ? "Leaderboard" : "Rewards"}</h2><div class="muted small">Points come from sharing notes that classmates actually use.</div></div></div>
+  ${admin ? "" : `<div class="grid g3">
+    <div class="stat c2"><div class="l">Total points</div><div class="n">${total}</div></div>
+    <div class="stat c3"><div class="l">Approved notes</div><div class="n">${mine.filter(r => r.rewardType === "APPROVAL").length}</div></div>
+    <div class="stat c4"><div class="l">Downloads by classmates</div><div class="n">${mine.filter(r => r.rewardType === "DOWNLOAD").length}</div></div></div>`}
+  <div class="grid ${admin ? "" : "g2"}">
+    <div class="card"><h3>Top contributors</h3>${leaderboardHtml(lb)}</div>
+    ${admin ? "" : `<div class="card"><h3>Your reward history</h3><div class="list" style="margin-top:6px">${mine.map(r => `<div class="item">
+      <span class="badge ${r.rewardType === "APPROVAL" ? "b-ok" : "b-info"}">+${r.pointsAwarded}</span>
+      <div class="grow"><b>${r.rewardType === "APPROVAL" ? "Note approved" : "Classmate downloaded your note"}</b><div class="small muted">${esc(noteTitle.get(r.noteId) || "Note #" + r.noteId)}</div></div><span class="small muted">${ago(r.awardedAt)}</span></div>`).join("")
+      || `<div class="empty">No points yet. <a href="#/notes?tab=upload">Upload a note</a> to get started.</div>`}</div>
+      <div class="banner soft small" style="margin-top:12px">Fair play: downloading your own notes, or the same classmate downloading twice, doesn't earn points.</div></div>`}
+  </div>`;
+}
+
+/* ---- Tasks (kept in this browser) ---- */
+const taskKey = () => "sgs-tasks-" + S.api.mode + "-" + S.me.id;
+const getTasks = () => store.get(taskKey(), []);
+const setTasks = t => store.set(taskKey(), t);
+async function pageTasks() {
+  const tasks = getTasks(), c = st => tasks.filter(t => t.status === st).length;
+  const lane = (st, label, color) => `<div class="lane"><div class="lh" style="background:${color}"><span>${label}</span><span>${c(st)}</span></div>
+    ${tasks.filter(t => t.status === st).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).map(t => {
+      const overdue = t.due && t.status !== "done" && t.due < new Date().toISOString().slice(0, 10);
+      return `<div class="task"><div class="row between"><b style="font-size:13px;${t.status === "done" ? "text-decoration:line-through;color:var(--muted)" : ""}">${esc(t.title)}</b><button class="btn ghost sm" data-act="taskDel" data-id="${t.id}" title="Delete">${I("x")}</button></div>
+      <div class="row wrap tiny muted" style="margin-top:4px">${t.course ? `<span class="badge b-info">${esc(t.course)}</span>` : ""}${t.due ? `<span style="${overdue ? "color:#f87171" : ""}">Due ${fmtDate(t.due + "T00:00")}</span>` : ""}</div>
+      <div class="row" style="margin-top:8px;gap:6px">${st !== "todo" ? `<button class="btn sm" data-act="taskMove" data-id="${t.id}" data-to="${st === "done" ? "doing" : "todo"}">←</button>` : ""}
+        ${st !== "done" ? `<button class="btn sm" data-act="taskMove" data-id="${t.id}" data-to="${st === "todo" ? "doing" : "done"}">${st === "todo" ? "Start →" : "Done ✓"}</button>` : ""}</div></div>`; }).join("") || `<div class="tiny dim" style="text-align:center;padding:16px">No tasks</div>`}</div>`;
+  return `
+  <div class="pagehead"><div><h2>Task tracker</h2><div class="muted small">Organize study tasks and deadlines. (Saved on this device.)</div></div></div>
+  <div class="grid g4"><div class="stat c1"><div class="l">Total tasks</div><div class="n">${tasks.length}</div></div><div class="stat" style="background:#1d2a44"><div class="l">To do</div><div class="n">${c("todo")}</div></div>
+    <div class="stat c2"><div class="l">In progress</div><div class="n">${c("doing")}</div></div><div class="stat c3"><div class="l">Completed</div><div class="n">${c("done")}</div></div></div>
+  <form class="card row wrap" style="gap:10px" data-form="task">
+    <input class="in grow" style="min-width:200px" name="title" placeholder="New task, e.g. Finish ERD revisions" required>
+    <select class="in" style="width:auto" name="course"><option value="">No course</option>${S.courses.map(c => `<option>${esc(c.code)}</option>`).join("")}</select>
+    <input class="in" style="width:auto" type="date" name="due"><button class="btn primary">${I("plus")} Add task</button></form>
+  <div class="kanban">${lane("todo", "To Do", "#24324f")}${lane("doing", "In Progress", "#4c2fb0")}${lane("done", "Done", "#0f7a5c")}</div>`;
+}
+
+/* ---- Earnings / payouts ---- */
+async function pageEarnings() {
+  const admin = isAdmin(S.me);
+  const [payouts, allSessions] = await Promise.all([S.api.payouts(), admin ? null : S.api.sessions()]);
+  const reqs = admin ? [] : await S.api.requests();
+  const sessMap = new Map((allSessions || []).map(s => [s.id, s]));
+  const earned = payouts.reduce((a, p) => a + Number(p.amount), 0), paid = payouts.filter(p => p.payoutStatus === "PAID").reduce((a, p) => a + Number(p.amount), 0);
+  return `
+  <div class="pagehead"><div><h2>${admin ? "Tutor payouts" : "Tutor earnings"}</h2><div class="muted small">${admin ? "Release payouts once sessions are verified." : `When a student you matched with finishes a session, you earn ${peso(HOURLY_RATE)}/hour.`}</div></div></div>
+  <div class="grid g3"><div class="stat c1"><div class="l">${admin ? "Total payouts" : "Total earned"}</div><div class="n">${peso(earned)}</div></div>
+    <div class="stat c3"><div class="l">Paid out</div><div class="n">${peso(paid)}</div></div><div class="stat c2"><div class="l">Pending</div><div class="n">${peso(earned - paid)}</div></div></div>
+  <div class="card">${payouts.length ? `<table class="t"><thead><tr><th>Payout</th><th>${admin ? "Session" : "Student"}</th><th>Amount</th><th>Status</th><th>Processed</th>${admin ? "<th></th>" : ""}</tr></thead><tbody>
+    ${payouts.map(p => { const s = sessMap.get(p.sessionId);
+      return `<tr><td>#${p.id}</td><td>${admin ? `Session #${p.sessionId}` : s ? esc(nameOf(s.studentId)) + ` <span class="tiny muted">${fmtDate(s.endedAt)}</span>` : `Session #${p.sessionId}`}</td>
+      <td><b>${peso(p.amount)}</b></td><td>${statusBadge(p.payoutStatus)}</td><td class="muted">${p.processedAt ? fmtDate(p.processedAt) : "—"}</td>
+      ${admin ? `<td style="text-align:right">${p.payoutStatus === "PENDING" ? `<button class="btn green sm" data-act="markPaid" data-id="${p.id}">${I("check")} Mark paid</button>` : ""}</td>` : ""}</tr>`; }).join("")}
+    </tbody></table>` : `<div class="empty"><b>No payouts yet</b>${admin ? "Payouts appear when study sessions end." : "Accept match requests from students and run sessions to earn."}</div>`}</div>`;
+}
+
+/* ---- Admin: review notes ---- */
+async function pageReview() {
+  const pending = await S.api.notesPending();
+  return `
+  <div class="pagehead"><div><h2>Review &amp; approve notes</h2><div class="muted small">Approving a note awards the uploader ${APPROVAL_POINTS} points.</div></div><span class="badge b-pending">${pending.length} pending</span></div>
+  ${pending.map(n => `<div class="card row wrap" style="gap:14px">
+    <div class="logo" style="background:#1d2a44">${I("note")}</div>
+    <div class="grow"><b>${esc(n.title)}</b><div class="small muted">${esc(n.courseCode)} · uploaded by ${esc(nameOf(n.uploaderId))} · ${ago(n.uploadedAt)} · ${esc(n.originalFileName || "")}</div></div>
+    <div class="row"><button class="btn sm" data-act="download" data-id="${n.id}">${I("down")} Preview</button>
+      <button class="btn danger sm" data-act="rejectOpen" data-id="${n.id}">Reject</button>
+      <button class="btn green sm" data-act="approve" data-id="${n.id}">${I("check")} Approve</button></div></div>`).join("")
+  || `<div class="empty"><b>No pending notes are available to review</b>New uploads from students will show up here.</div>`}`;
+}
+
+/* ---- Admin: courses ---- */
+async function pageCourses() {
+  return `
+  <div class="pagehead"><div><h2>Courses</h2><div class="muted small">Subjects students can pick for matching and attach notes to.</div></div></div>
+  <form class="card row wrap" style="gap:10px" data-form="course"><input class="in" style="width:160px" name="code" placeholder="Code (e.g. IT343)" required>
+    <input class="in grow" style="min-width:220px" name="name" placeholder="Course name" required><button class="btn primary">${I("plus")} Add course</button></form>
+  <div class="card"><table class="t"><thead><tr><th>Code</th><th>Name</th><th>Students</th><th></th></tr></thead><tbody>
+    ${S.courses.map(c => `<tr><td><span class="badge b-info">${esc(c.code)}</span></td><td>${esc(c.name)}</td><td class="muted">${S.users.filter(u => csv(u.subjects).map(s => s.toUpperCase()).includes(c.code.toUpperCase())).length}</td>
+      <td style="text-align:right"><button class="btn danger sm" data-act="delCourse" data-id="${c.id}">Remove</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">No courses yet.</td></tr>`}
+  </tbody></table></div>`;
+}
+
+
+/* ============================================================
+   Modals
+   ============================================================ */
+function modal(html) {
+  const s = document.createElement("div"); s.className = "scrim"; s.innerHTML = `<div class="modal">${html}</div>`;
+  s.addEventListener("click", e => { if (e.target === s || e.target.closest("[data-close]")) s.remove(); });
+  document.body.appendChild(s); return s;
+}
+function openRate(sid) {
+  const m = modal(`<h3>Rate your tutor</h3><div class="small muted">How helpful was the session?</div>
+    <div class="stars">${[1,2,3,4,5].map(i => `<button class="star" data-v="${i}">★</button>`).join("")}</div>
+    <textarea class="in" placeholder="Optional comment" maxlength="300"></textarea>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-close>Cancel</button><button class="btn primary" disabled id="rate-go">Submit rating</button></div>`);
+  let v = 0;
+  $$(".star", m).forEach(b => b.onclick = () => { v = +b.dataset.v; $$(".star", m).forEach(x => x.classList.toggle("on", +x.dataset.v <= v)); $("#rate-go", m).disabled = false; });
+  $("#rate-go", m).onclick = () => run(async () => { await S.api.rate(sid, v, $("textarea", m).value.trim()); m.remove(); toast("Thanks — rating submitted"); render(); });
+}
+function openReject(id) {
+  const m = modal(`<h3>Reject note</h3><div class="small muted">Tell the uploader what to fix. They'll see this on their uploads page.</div>
+    <textarea class="in" placeholder="e.g. Pages are blurry — please upload a clearer copy."></textarea>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-close>Cancel</button><button class="btn danger" id="rej-go">Reject note</button></div>`);
+  $("#rej-go", m).onclick = () => run(async () => { await S.api.reject(id, $("textarea", m).value); m.remove(); toast("Note rejected"); render(); });
+}
+
+/* ============================================================
+   Events
+   ============================================================ */
+async function run(fn) { try { await fn(); } catch (e) { toast(e.message || String(e), "error"); } }
+function setHashParam(k, v) {
+  const [path, qs] = location.hash.split("?"); const p = new URLSearchParams(qs || ""); v ? p.set(k, v) : p.delete(k);
+  const s = p.toString(); location.hash = path + (s ? "?" + s : "");
+}
+const ACTIONS = {
+  signout: () => signOut(),
+  resetDemo: () => run(async () => { S.api.reset(); await refreshDirectory(); toast("Demo data restored"); render(); }),
+  authTab: d => { $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === d.tab)); $("#f-in").classList.toggle("hidden", d.tab !== "in"); $("#f-up").classList.toggle("hidden", d.tab !== "up"); },
+  quickLogin: d => run(async () => { const u = S.userMap.get(+d.id); signIn(await S.api.login(u.email)); }),
+  go: d => { location.hash = d.to; },
+  toggle: (d, el) => el.classList.toggle("on"),
+  sendReq: d => run(async () => { const r = await S.api.sendRequest(+d.id); toast(`Request sent to ${nameOf(+d.id)} — ${r.matchScorePercentage}% match`); render(); }),
+  respond: d => run(async () => { await S.api.respond(+d.id, d.ok === "1"); toast(d.ok === "1" ? "Match accepted — you can start a session now" : "Request declined"); render(); }),
+  startSession: d => run(async () => { await S.api.startSession(+d.id); toast("Session started — good luck!"); location.hash = "#/sessions"; render(); }),
+  endSession: d => run(async () => { await S.api.endSession(+d.id); toast("Session ended — tutor payout calculated"); render(); }),
+  rateOpen: d => openRate(+d.id),
+  download: d => run(async () => {
+    const {blob, fileName} = await S.api.download(+d.id);
+    const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000); toast(`Downloaded ${fileName}`); render();
+  }),
+  approve: d => run(async () => { await S.api.approve(+d.id); toast(`Approved — ${APPROVAL_POINTS} points awarded to the uploader`); render(); }),
+  rejectOpen: d => openReject(+d.id),
+  delCourse: d => run(async () => { await S.api.deleteCourse(+d.id); toast("Course removed"); render(); }),
+  markPaid: d => run(async () => { await S.api.markPaid(+d.id); toast("Payout marked as paid"); render(); }),
+  taskMove: d => { setTasks(getTasks().map(t => t.id === d.id ? {...t, status: d.to} : t)); render(); },
+  taskDel: d => { setTasks(getTasks().filter(t => t.id !== d.id)); render(); },
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.tagName === "SELECT" || el.tagName === "INPUT") return;
+  const fn = ACTIONS[el.dataset.act]; if (fn) { e.preventDefault(); fn(el.dataset, el); }
+});
+document.addEventListener("change", e => {
+  const a = e.target.dataset?.act;
+  if (a === "filterSubject") setHashParam("subject", e.target.value);
+  if (a === "filterNotes") setHashParam("course", e.target.value);
+});
+let searchT;
+document.addEventListener("input", e => { if (e.target.dataset?.act === "searchNotes") { clearTimeout(searchT); const v = e.target.value; searchT = setTimeout(() => { setHashParam("q", v); }, 350); } });
+// keep focus in search box across re-render
+window.addEventListener("hashchange", () => setTimeout(() => { const s = $('[data-act="searchNotes"]'); if (s && s.value) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }, 60));
+
+const FORMS = {
+  login: f => run(async () => signIn(await S.api.login(f.email.value))),
+  register: f => run(async () => {
+    const u = await S.api.register({fullName: f.fullName.value, email: f.email.value, preferredStudyStyle: f.preferredStudyStyle.value});
+    await refreshDirectory(); signIn(u); location.hash = "#/profile"; toast("Welcome! Add your subjects and free time to get matched.");
+  }),
+  profile: f => run(async () => {
+    const slots = $$(".slot.on", f).map(b => b.dataset.slot).join(","), subjects = $$(".chip.on", f).map(b => b.dataset.sub).join(",");
+    const u = await S.api.updateUser({fullName: f.fullName.value, email: f.email.value, preferredStudyStyle: f.preferredStudyStyle.value || null, availabilitySchedule: slots || null, subjects: subjects || null});
+    S.me = u; S.api.me = u; toast("Profile saved"); render();
+  }),
+  upload: f => run(async () => {
+    const btn = $("button.primary", f); btn.disabled = true;
+    try {
+      const n = await S.api.uploadNote({title: f.title.value, courseCode: f.courseCode.value, file: f.file.files[0]});
+      toast(`“${n.title}” uploaded — status: pending admin review`); location.hash = "#/notes?tab=mine";
+    } finally { btn.disabled = false; }
+  }),
+  task: f => { const t = getTasks(); t.push({id: Date.now().toString(36), title: f.title.value.trim(), course: f.course.value, due: f.due.value, status: "todo"}); setTasks(t); toast("Task added"); render(); },
+  course: f => run(async () => { await S.api.addCourse(f.code.value, f.name.value); toast("Course added"); render(); }),
+};
+document.addEventListener("submit", e => { const f = e.target.closest("[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
+
+function tickTimers() { $$("[data-since]").forEach(el => el.textContent = dur(Date.now() - new Date(el.dataset.since))); }
+setInterval(tickTimers, 1000);
+boot();
+</script>
+</body>
+</html>
